@@ -22,6 +22,14 @@ line_lm <- function(model, df) {
   if (!is.data.frame(df)) {
     stop("The data must be a data frame.")
   }
+
+  # Check for missing rows and
+  # Check that the model was created using the provided data frame
+  if (nrow(df) != stats::nobs(model)) {
+    stop("The data frame must match the data used to fit the model. ",
+       "Remove rows with missing values before fitting, or check that ",
+       "you passed the same data frame.")
+  }
   
   # Augment the data frame with model predictions and residuals
   df_aug <- broom::augment(model, data = df)
@@ -36,8 +44,13 @@ line_lm <- function(model, df) {
     ggplot2::theme_minimal()
   
   # Create added-variable plots (Linearity)
-  car::avPlots(model, main = "Added Variable Plots")
-  speedy_av_p <- grDevices::recordPlot()
+  if (length(attr(stats::terms(model), "term.labels")) > 1) {
+    car::avPlots(model, main = "Added Variable Plots")
+    speedy_av_p <- grDevices::recordPlot()
+  } else {
+    speedy_av_p <- paste0("Added-variable plots are not applicable ", 
+                    "for models with only one predictor.")
+  }
 
   # Create a histogram of residuals (Normality) ###!! UNFINISHED !! ###
   # I need to decide what to do about the bins
