@@ -1,6 +1,6 @@
 Package: speedyLINE
 Title: Helper Functions for Statistical Analysis
-Version: 0.0.0.9000
+Version: 0.0.1.0001
 Authors@R: 
     person("Rex", "Green", , "rexwgreen43@gmail.com", role = c("aut", "cre"))
 Description: BYU's statistics courses follow a model-building framework of
@@ -16,3 +16,13 @@ Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 URL: https://github.com/rex-w-green/speedyLINE
 BugReports: https://github.com/rex-w-green/speedyLINE/issues
+Imports: 
+    broom,
+    car,
+    dplyr,
+    ggplot2,
+    lmtest,
+    stats
+Suggests: 
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
