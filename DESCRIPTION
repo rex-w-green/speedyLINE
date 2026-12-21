@@ -1,9 +1,15 @@
 Package: speedyLINE
-Title: What the Package Does (One Line, Title Case)
+Title: Helper Functions for Statistical Analysis
 Version: 0.0.0.9000
 Authors@R: 
-    person("First", "Last", , "first.last@example.com", role = c("aut", "cre"))
-Description: What the package does (one paragraph).
+    person("Rex", "Green", , "rexwgreen43@gmail.com", role = c("aut", "cre"))
+Description: BYU's statistics courses follow a model-building framework of
+    (1) framing the data and question, (2) representing the data, (3) estimating
+    the coefficients, (4) interpreting the model, and (5) communicating the 
+    conclusion. This package is designed to help with the "represent" and 
+    "estimate" steps of the framework by building functions that incorporate all
+    the standard steps and best practices taught in STAT 330 (Modeling with 
+    Linear Regression).
 License: MIT + file LICENSE
 Config/roxygen2/version: 8.1.2
 Encoding: UTF-8
