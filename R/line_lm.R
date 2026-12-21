@@ -6,13 +6,15 @@
 #' @param df The data frame used to create the linear model.
 #' 
 #' @return A list containing plots and test results for LINE assumptions.
+#' @importFrom rlang .data
 #' @export
 #' 
 #' @examples
+#' mtcars_fit <- lm(mpg ~ wt + hp, data = mtcars)
 #' line_lm(mtcars_fit, mtcars)
 line_lm <- function(model, df) {
   # Check if the model is a linear model
-  if (!inherits(model, "lm")) {
+  if (!identical(class(model)[1], "lm")) {
     stop("The model must be a linear model created by lm().")
   }
   
@@ -26,7 +28,7 @@ line_lm <- function(model, df) {
 
   # Create a residual plot (Linearity and Equal Variance)
   speedy_resid_p <- df_aug |>
-    ggplot2::ggplot(ggplot2::aes(x = .fitted, y = .resid)) +
+    ggplot2::ggplot(ggplot2::aes(x = .data$.fitted, y = .data$.resid)) +
     ggplot2::geom_point() +
     ggplot2::geom_hline(yintercept = 0, linetype = "dashed", color = "red") +
     ggplot2::labs(title = "Residuals vs Fitted", x = "Fitted values", 
@@ -35,24 +37,20 @@ line_lm <- function(model, df) {
   
   # Create added-variable plots (Linearity)
   car::avPlots(model, main = "Added Variable Plots")
-  speedy_av_p <- recordPlot()
+  speedy_av_p <- grDevices::recordPlot()
 
   # Create a histogram of residuals (Normality) ###!! UNFINISHED !! ###
   # I need to decide what to do about the bins
   speedy_hist_p <- df_aug |>
-    ggplot2::ggplot(ggplot2::aes(x = .resid)) +
+    ggplot2::ggplot(ggplot2::aes(x = .data$.resid)) +
     ggplot2::geom_histogram(bins = 30, fill = "blue", alpha = 0.7) +
     ggplot2::labs(title = "Histogram of Residuals", x = "Residuals", 
     y = "Frequency") +
     ggplot2::theme_minimal()
 
-  # Create standardized residuals (for Q-Q plot)
-  df_aug <- df_aug |>
-    dplyr::mutate(std_resid = rstandard(model))
-
   # Create a Q-Q plot of residuals (Normality)
   speedy_qq_p <- df_aug |>
-    ggplot2::ggplot(ggplot2::aes(sample = std_resid)) +
+    ggplot2::ggplot(ggplot2::aes(sample = .data$.std.resid)) +
     ggplot2::stat_qq(alpha = 0.6) +
     ggplot2::stat_qq_line(color = "red") +
     ggplot2::labs(title = "Normal Q-Q Plot of Standardized Residuals", 
@@ -64,7 +62,8 @@ line_lm <- function(model, df) {
 
   # Create a scale-location plot (Equal Variance)
   speedy_scale_loc_p <- df_aug |>
-    ggplot2::ggplot(ggplot2::aes(x = .fitted, y = sqrt(abs(.stdresid)))) +
+    ggplot2::ggplot(ggplot2::aes(x = .data$.fitted, 
+        y = sqrt(abs(.data$.std.resid)))) +
     ggplot2::geom_point() +
     ggplot2::geom_smooth(method = "loess", color = "red") +
     ggplot2::labs(title = "Scale-Location Plot", x = "Fitted values", 

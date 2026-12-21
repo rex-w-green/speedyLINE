@@ -18,5 +18,6 @@ A list containing plots and test results for LINE assumptions.
 LINE assumptions for a linear model.
 }
 \examples{
+mtcars_fit <- lm(mpg ~ wt + hp, data = mtcars)
 line_lm(mtcars_fit, mtcars)
 }
