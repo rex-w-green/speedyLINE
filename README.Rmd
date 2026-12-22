@@ -47,8 +47,8 @@ speedy_mtcars$added_variable_plots
 
 # Check normality
 speedy_mtcars$qq_plot
-speedy_mtcars$histogram_plot
-speedy_mtcars$shapiro_test
+speedy_mtcars$histogram_residuals
+speedy_mtcars$shapiro_wilk_test
 
 # Check equal variance
 speedy_mtcars$scale_location_plot
@@ -59,6 +59,9 @@ speedy_mtcars$residual_plot
 ## Notes
 
 `line_lm()` takes in a linear model object as an argument and returns a list of plots and test results. Edge cases:
+
 - If the model has only one predictor, the added-variable plots will not be generated, and a message will be returned instead, because added-variable plots for one predictor models are nonsensical.
+
 - An optional argument is `bins`, which allows the user to specify the number of bins for the histogram of residuals. If `bins` is not specified, the function will calculate an appropriate number of bins based on the number of observations in the model.
+
 - The best way to use this function is to store the results to a variable, and then call the plots and test results from that variable using `$` as an index (i.e. `speedy_mtcars$residual_plot`).

@@ -62,16 +62,24 @@ speedy_mtcars$qq_plot
 <img src="man/figures/README-example-3.png" alt="" width="100%" />
 
 ``` r
-speedy_mtcars$histogram_plot
-#> NULL
-speedy_mtcars$shapiro_test
-#> NULL
+speedy_mtcars$histogram_residuals
+```
+
+<img src="man/figures/README-example-4.png" alt="" width="100%" />
+
+``` r
+speedy_mtcars$shapiro_wilk_test
+#> 
+#>  Shapiro-Wilk normality test
+#> 
+#> data:  df_aug$.resid
+#> W = 0.92792, p-value = 0.03427
 
 # Check equal variance
 speedy_mtcars$scale_location_plot
 ```
 
-<img src="man/figures/README-example-4.png" alt="" width="100%" />
+<img src="man/figures/README-example-5.png" alt="" width="100%" />
 
 ``` r
 speedy_mtcars$breusch_pagan_test
@@ -83,18 +91,22 @@ speedy_mtcars$breusch_pagan_test
 speedy_mtcars$residual_plot
 ```
 
-<img src="man/figures/README-example-5.png" alt="" width="100%" />
+<img src="man/figures/README-example-6.png" alt="" width="100%" />
 
 ## Notes
 
 `line_lm()` takes in a linear model object as an argument and returns a
-list of plots and test results. Edge cases: - If the model has only one
-predictor, the added-variable plots will not be generated, and a message
-will be returned instead, because added-variable plots for one predictor
-models are nonsensical. - An optional argument is `bins`, which allows
-the user to specify the number of bins for the histogram of residuals.
-If `bins` is not specified, the function will calculate an appropriate
-number of bins based on the number of observations in the model. - The
-best way to use this function is to store the results to a variable, and
-then call the plots and test results from that variable using `$` as an
-index (i.e. `speedy_mtcars$residual_plot`).
+list of plots and test results. Edge cases:
+
+- If the model has only one predictor, the added-variable plots will not
+  be generated, and a message will be returned instead, because
+  added-variable plots for one predictor models are nonsensical.
+
+- An optional argument is `bins`, which allows the user to specify the
+  number of bins for the histogram of residuals. If `bins` is not
+  specified, the function will calculate an appropriate number of bins
+  based on the number of observations in the model.
+
+- The best way to use this function is to store the results to a
+  variable, and then call the plots and test results from that variable
+  using `$` as an index (i.e. `speedy_mtcars$residual_plot`).
