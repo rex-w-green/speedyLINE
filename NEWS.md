@@ -1,3 +1,3 @@
-# speedyLINE (development version)
+# speedyLINE 0.1.0
 
 * Initial CRAN submission.
