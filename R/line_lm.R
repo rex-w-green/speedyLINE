@@ -3,6 +3,9 @@
 #' LINE assumptions for a linear model.
 #'
 #' @param model A linear model object created by lm().
+#' @param bins Number of bins for the histogram of residuals. If NULL,
+#' the number is chosen from the residuals using the Freedman-Diaconis rule,
+#' between 5 and 50.
 #' 
 #' @return A list containing plots and test results for LINE assumptions.
 #' @importFrom rlang .data
@@ -11,12 +14,18 @@
 #' @examples
 #' mtcars_fit <- lm(mpg ~ wt + hp, data = mtcars)
 #' line_lm(mtcars_fit)
-line_lm <- function(model) {
+line_lm <- function(model, bins = NULL) {
   # Check if the model is a linear model
   if (!identical(class(model)[1], "lm")) {
     stop("The model must be a linear model created by lm().")
   }
   
+  # Check number of bins for histogram of residuals
+  if (!is.null(bins) && 
+    (!is.numeric(bins) || bins <= 1 || bins != round(bins) || length(bins) != 1)) {
+    stop("bins must be a positive integer or NULL.")
+  }
+
   # Generate an augmented data frame with model predictions and residuals
   df_aug <- broom::augment(model)
 
@@ -40,13 +49,21 @@ line_lm <- function(model) {
                     "for models with only one term.")
   }
 
-  # Create a histogram of residuals (Normality) ###!! UNFINISHED !! ###
-  # I need to decide what to do about the bins
+  # Generate number of bins for bins = NULL
+  n_bins <- if (is.null(bins)) {
+    max(5, min(grDevices::nclass.FD(df_aug$.resid), 50))
+  } else {
+    as.integer(bins)
+  }
+
+  # Create a histogram of residuals (Normality)
   speedy_hist_p <- df_aug |>
     ggplot2::ggplot(ggplot2::aes(x = .data$.resid)) +
-    ggplot2::geom_histogram(bins = 30, fill = "blue", alpha = 0.7) +
+    ggplot2::geom_histogram(bins = n_bins, fill = "blue", alpha = 0.7) +
+    ggplot2::stat_function(fun = stats::dnorm, args = list(mean = 0, 
+        sd = stats::sd(df_aug$.resid)), color = "red", linewidth = 1) +
     ggplot2::labs(title = "Histogram of Residuals", x = "Residuals", 
-    y = "Frequency") +
+    y = "Density") +
     ggplot2::theme_minimal()
 
   # Create a Q-Q plot of residuals (Normality)

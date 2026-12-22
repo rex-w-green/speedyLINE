@@ -84,3 +84,22 @@ test_that("factor-only model skips av plots without warnings", {
   expect_type(res$added_variable_plots, "character")
   expect_no_warning(ggplot2::ggplot_build(res$scale_location_plot))
 })
+
+test_that("histogram uses a custom number of bins", {
+  withr::local_pdf(NULL)
+  res <- line_lm(fit_multi, bins = 10)
+  expect_equal(nrow(ggplot2::layer_data(res$histogram_residuals, 1)), 10)
+})
+
+test_that("default bin count is automatic and within limits", {
+  withr::local_pdf(NULL)
+  res <- line_lm(fit_multi)
+  n <- nrow(ggplot2::layer_data(res$histogram_residuals, 1))
+  expect_gte(n, 5)
+  expect_lte(n, 50)
+})
+
+test_that("rejects invalid bins", {
+  expect_error(line_lm(fit_multi, bins = 0), "bins")
+  expect_error(line_lm(fit_multi, bins = "a"), "bins")
+})

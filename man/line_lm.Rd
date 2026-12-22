@@ -4,10 +4,14 @@
 \alias{line_lm}
 \title{LINE assumptions for a linear model.}
 \usage{
-line_lm(model)
+line_lm(model, bins = NULL)
 }
 \arguments{
 \item{model}{A linear model object created by lm().}
+
+\item{bins}{Number of bins for the histogram of residuals. If NULL,
+the number is chosen from the residuals using the Freedman-Diaconis rule,
+between 5 and 50.}
 }
 \value{
 A list containing plots and test results for LINE assumptions.
