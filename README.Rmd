@@ -3,6 +3,7 @@ output: github_document
 ---
 
 <!-- README.md is generated from README.Rmd. Please edit that file -->
+<!-- You'll still need to render `README.Rmd` regularly, to keep `README.md` up-to-date. `devtools::build_readme()` is handy for this. -->
 
 ```{r, include = FALSE}
 knitr::opts_chunk$set(
@@ -22,7 +23,7 @@ The goals of speedyLINE are (1) to provide a faster way to check LINE assumption
 
 ## Installation
 
-You can install the development version of speedyLINE from [GitHub](https://github.com/) with:
+You can install speedyLINE from [GitHub](https://github.com/) with:
 
 ``` r
 # install.packages("pak")
@@ -31,28 +32,33 @@ pak::pak("rex-w-green/speedyLINE")
 
 ## Example
 
-This is a basic example which shows you how to solve a common problem:
-
 ```{r example}
 library(speedyLINE)
 
 # fit a linear model
 mtcars_fit <- lm(mpg ~ wt + hp, data = mtcars)
-line_lm(mtcars_fit)
+
+# Store the function output in a variable (returns a list)
+speedy_mtcars <- line_lm(mtcars_fit)
+
+# Check linearity
+speedy_mtcars$residual_plot
+speedy_mtcars$added_variable_plots
+
+# Check normality
+speedy_mtcars$qq_plot
+speedy_mtcars$histogram_plot
+speedy_mtcars$shapiro_test
+
+# Check equal variance
+speedy_mtcars$scale_location_plot
+speedy_mtcars$breusch_pagan_test
+speedy_mtcars$residual_plot
 ```
 
-What is special about using `README.Rmd` instead of just `README.md`? You can include R chunks like so:
+## Notes
 
-```{r cars}
-summary(cars)
-```
-
-You'll still need to render `README.Rmd` regularly, to keep `README.md` up-to-date. `devtools::build_readme()` is handy for this.
-
-You can also embed plots, for example:
-
-```{r pressure, echo = FALSE}
-plot(pressure)
-```
-
-In that case, don't forget to commit and push the resulting figure files, so they display on GitHub and CRAN.
+`line_lm()` takes in a linear model object as an argument and returns a list of plots and test results. Edge cases:
+- If the model has only one predictor, the added-variable plots will not be generated, and a message will be returned instead, because added-variable plots for one predictor models are nonsensical.
+- An optional argument is `bins`, which allows the user to specify the number of bins for the histogram of residuals. If `bins` is not specified, the function will calculate an appropriate number of bins based on the number of observations in the model.
+- The best way to use this function is to store the results to a variable, and then call the plots and test results from that variable using `$` as an index (i.e. `speedy_mtcars$residual_plot`).
