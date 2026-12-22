@@ -9,6 +9,7 @@
 #' 
 #' @return A list containing plots and test results for LINE assumptions.
 #' @importFrom rlang .data
+#' @importFrom stats density
 #' @export
 #' 
 #' @examples
@@ -39,15 +40,24 @@ line_lm <- function(model, bins = NULL) {
     ggplot2::theme_minimal()
   
   # Create added-variable plots (Linearity)
-  if (length(attr(stats::terms(model), "term.labels")) > 1) {
-    grDevices::pdf(NULL)  # Prevent avPlots() from opening a device
-    on.exit(grDevices::dev.off(), add = TRUE)  # Ensure the device is closed
+  n_terms <- length(attr(stats::terms(model), "term.labels"))
+  if (n_terms > 1) {
+    speedy_av_p <- tryCatch(
+  {  # the "try" block: code that might fail
+    grDevices::pdf(NULL)
+    grDevices::dev.control("enable")
+    on.exit(grDevices::dev.off(), add = TRUE)
     car::avPlots(model, main = "Added Variable Plots")
-    speedy_av_p <- grDevices::recordPlot()
-  } else {
-    speedy_av_p <- paste0("Added-variable plots are not applicable ", 
-                    "for models with only one term.")
-  }
+    grDevices::recordPlot()
+  },
+  error = function(e) {  # the "handler": runs only if the block signaled an error
+    warning("Added-variable plots could not be created: ", conditionMessage(e),
+          call. = FALSE)
+    paste0("Added-variable plots could not be created: ", conditionMessage(e))
+  })
+} else {
+    speedy_av_p <- "Added-variable plots are not applicable for models with only one term."
+}
 
   # Generate number of bins for bins = NULL
   n_bins <- if (is.null(bins)) {
@@ -59,7 +69,8 @@ line_lm <- function(model, bins = NULL) {
   # Create a histogram of residuals (Normality)
   speedy_hist_p <- df_aug |>
     ggplot2::ggplot(ggplot2::aes(x = .data$.resid)) +
-    ggplot2::geom_histogram(bins = n_bins, fill = "blue", alpha = 0.7) +
+    ggplot2::geom_histogram(ggplot2::aes(y = ggplot2::after_stat(density)), 
+      bins = n_bins, fill = "blue", alpha = 0.7) +
     ggplot2::stat_function(fun = stats::dnorm, args = list(mean = 0, 
         sd = stats::sd(df_aug$.resid)), color = "red", linewidth = 1) +
     ggplot2::labs(title = "Histogram of Residuals", x = "Residuals", 
@@ -105,4 +116,4 @@ line_lm <- function(model, bins = NULL) {
     scale_location_plot = speedy_scale_loc_p,
     breusch_pagan_test = speedy_bp_t
   ))
-}
+  }

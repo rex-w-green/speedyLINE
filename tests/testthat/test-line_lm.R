@@ -103,3 +103,41 @@ test_that("rejects invalid bins", {
   expect_error(line_lm(fit_multi, bins = 0), "bins")
   expect_error(line_lm(fit_multi, bins = "a"), "bins")
 })
+
+test_that("histogram is on the density scale", {
+  withr::local_pdf(NULL)
+  res <- line_lm(fit_multi)
+  pd <- ggplot2::layer_data(res$histogram_residuals, 1)
+  bw <- pd$xmax[1] - pd$xmin[1]
+  expect_equal(sum(pd$density * bw), 1, tolerance = 1e-6)
+})
+
+test_that("added-variable plots record actual content", {
+  withr::local_pdf(NULL)
+  res <- line_lm(fit_multi)
+  expect_gt(length(res$added_variable_plots[[1]]), 0)
+})
+
+test_that("all model types return seven components", {
+  withr::local_pdf(NULL)
+  fits <- list(
+    interaction = lm(mpg ~ wt * hp, data = mtcars),
+    interaction_factor = lm(mpg ~ wt * factor(am), data = mtcars),
+    log_response = lm(log(mpg) ~ wt + hp, data = mtcars),
+    log_predictor = lm(mpg ~ log(wt) + hp, data = mtcars),
+    poly = lm(mpg ~ poly(wt, 2) + hp, data = mtcars),
+    identity = lm(mpg ~ wt + I(wt^2), data = mtcars)
+  )
+  for (nm in names(fits)) {
+    res <- line_lm(fits[[nm]])
+    expect_length(res, 7)
+    expect_s3_class(res$added_variable_plots, "recordedplot")
+    expect_false(is.null(res$added_variable_plots[[1]]), label = nm)
+  }
+})
+
+test_that("single-term poly model skips av plots", {
+  withr::local_pdf(NULL)
+  res <- line_lm(lm(mpg ~ poly(wt, 2), data = mtcars))
+  expect_type(res$added_variable_plots, "character")
+})
