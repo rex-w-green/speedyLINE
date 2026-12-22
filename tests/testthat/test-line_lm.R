@@ -2,20 +2,15 @@
 fit_multi <- lm(mpg ~ wt + hp, data = mtcars)
 
 test_that("rejects non-lm models", {
-  expect_error(line_lm(mean, mtcars), "linear model")
-  expect_error(line_lm(glm(am ~ wt, data = mtcars, family = binomial), mtcars),
+  expect_error(line_lm(mean), "linear model")
+  expect_error(line_lm(glm(am ~ wt, data = mtcars, family = binomial)),
                "linear model")
-})
-
-test_that("rejects non-data-frame input", {
-  expect_error(line_lm(fit_multi, as.matrix(mtcars)), "data frame")
-  expect_error(line_lm(fit_multi, "mtcars"), "data frame")
 })
 
 test_that("returns a named list with all seven components", {
   withr::local_pdf(NULL)  # keep avPlots() from opening a 
                           # device / making Rplots.pdf
-  res <- line_lm(fit_multi, mtcars)
+  res <- line_lm(fit_multi)
   expect_type(res, "list")
   expect_named(res, c("residual_plot", "added_variable_plots",
                       "histogram_residuals", "qq_plot", "shapiro_wilk_test",
@@ -24,7 +19,7 @@ test_that("returns a named list with all seven components", {
 
 test_that("components have the right classes", {
   withr::local_pdf(NULL)
-  res <- line_lm(fit_multi, mtcars)
+  res <- line_lm(fit_multi)
   expect_s3_class(res$residual_plot, "ggplot")
   expect_s3_class(res$histogram_residuals, "ggplot")
   expect_s3_class(res$qq_plot, "ggplot")
@@ -36,7 +31,7 @@ test_that("components have the right classes", {
 
 test_that("test results match direct calculations", {
   withr::local_pdf(NULL)
-  res <- line_lm(fit_multi, mtcars)
+  res <- line_lm(fit_multi)
   expect_equal(res$shapiro_wilk_test$statistic,
                stats::shapiro.test(resid(fit_multi))$statistic)
   expect_equal(res$breusch_pagan_test$p.value,
@@ -45,7 +40,7 @@ test_that("test results match direct calculations", {
 
 test_that("plots are built from the right data", {
   withr::local_pdf(NULL)
-  res <- line_lm(fit_multi, mtcars)
+  res <- line_lm(fit_multi)
   pd <- ggplot2::layer_data(res$residual_plot, 1)
   expect_equal(nrow(pd), nrow(mtcars))
   expect_equal(pd$y, unname(resid(fit_multi)), ignore_attr = TRUE)
@@ -54,26 +49,38 @@ test_that("plots are built from the right data", {
 test_that("simple regression skips added-variable plots", {
   withr::local_pdf(NULL)
   fit_simple <- lm(mpg ~ wt, data = mtcars)
-  res <- line_lm(fit_simple, mtcars)
+  res <- line_lm(fit_simple)
 
   expect_type(res$added_variable_plots, "character")
-  expect_equal(res$added_variable_plots, "Added-variable plots are not applicable for models with only one predictor.")
+  expect_equal(res$added_variable_plots, "Added-variable plots are not applicable for models with only one term.")
 })
 
-test_that("errors when data has missing values the model dropped", {
+test_that("handles missing values by using the model's own rows", {
+  withr::local_pdf(NULL)
   mtcars_na <- mtcars
   mtcars_na$wt[1] <- NA
   fit_na <- lm(mpg ~ wt + hp, data = mtcars_na)
-  expect_error(line_lm(fit_na, mtcars_na), "match")
+  res <- line_lm(fit_na)
+
+  pd <- ggplot2::layer_data(res$residual_plot, 1)
+  expect_equal(nrow(pd), stats::nobs(fit_na))
 })
 
-test_that("errors when df is not the data used to fit the model", {
-  expect_error(line_lm(fit_multi, mtcars[1:20, ]), "match")
+test_that("works with a factor predictor", {
+  withr::local_pdf(NULL)
+  mtcars2 <- mtcars
+  mtcars2$cyl_f <- factor(mtcars2$cyl)
+  fit_factor      <- lm(mpg ~ wt + cyl_f, data = mtcars2)
+  res <- line_lm(fit_factor)
+  expect_s3_class(res$added_variable_plots, "recordedplot")
 })
 
-test_that("no errors when df has unused missing values", {
-  mtcars_na <- mtcars
-  mtcars_na$am[1] <- NA
-  fit_na <- lm(mpg ~ wt + hp, data = mtcars_na)
-  expect_no_error(line_lm(fit_na, mtcars_na))
+test_that("factor-only model skips av plots without warnings", {
+  withr::local_pdf(NULL)
+  mtcars2 <- mtcars
+  mtcars2$cyl_f <- factor(mtcars2$cyl)
+  fit_factor_only <- lm(mpg ~ cyl_f, data = mtcars2) 
+  res <- line_lm(fit_factor_only)
+  expect_type(res$added_variable_plots, "character")
+  expect_no_warning(ggplot2::ggplot_build(res$scale_location_plot))
 })

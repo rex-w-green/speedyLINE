@@ -4,12 +4,10 @@
 \alias{line_lm}
 \title{LINE assumptions for a linear model.}
 \usage{
-line_lm(model, df)
+line_lm(model)
 }
 \arguments{
 \item{model}{A linear model object created by lm().}
-
-\item{df}{The data frame used to create the linear model.}
 }
 \value{
 A list containing plots and test results for LINE assumptions.
@@ -19,5 +17,5 @@ LINE assumptions for a linear model.
 }
 \examples{
 mtcars_fit <- lm(mpg ~ wt + hp, data = mtcars)
-line_lm(mtcars_fit, mtcars)
+line_lm(mtcars_fit)
 }

@@ -3,7 +3,6 @@
 #' LINE assumptions for a linear model.
 #'
 #' @param model A linear model object created by lm().
-#' @param df The data frame used to create the linear model.
 #' 
 #' @return A list containing plots and test results for LINE assumptions.
 #' @importFrom rlang .data
@@ -11,28 +10,15 @@
 #' 
 #' @examples
 #' mtcars_fit <- lm(mpg ~ wt + hp, data = mtcars)
-#' line_lm(mtcars_fit, mtcars)
-line_lm <- function(model, df) {
+#' line_lm(mtcars_fit)
+line_lm <- function(model) {
   # Check if the model is a linear model
   if (!identical(class(model)[1], "lm")) {
     stop("The model must be a linear model created by lm().")
   }
   
-  # Check if the data is a data frame
-  if (!is.data.frame(df)) {
-    stop("The data must be a data frame.")
-  }
-
-  # Check for missing rows and
-  # Check that the model was created using the provided data frame
-  if (nrow(df) != stats::nobs(model)) {
-    stop("The data frame must match the data used to fit the model. ",
-       "Remove rows with missing values before fitting, or check that ",
-       "you passed the same data frame.")
-  }
-  
-  # Augment the data frame with model predictions and residuals
-  df_aug <- broom::augment(model, data = df)
+  # Generate an augmented data frame with model predictions and residuals
+  df_aug <- broom::augment(model)
 
   # Create a residual plot (Linearity and Equal Variance)
   speedy_resid_p <- df_aug |>
@@ -45,11 +31,13 @@ line_lm <- function(model, df) {
   
   # Create added-variable plots (Linearity)
   if (length(attr(stats::terms(model), "term.labels")) > 1) {
+    grDevices::pdf(NULL)  # Prevent avPlots() from opening a device
+    on.exit(grDevices::dev.off(), add = TRUE)  # Ensure the device is closed
     car::avPlots(model, main = "Added Variable Plots")
     speedy_av_p <- grDevices::recordPlot()
   } else {
     speedy_av_p <- paste0("Added-variable plots are not applicable ", 
-                    "for models with only one predictor.")
+                    "for models with only one term.")
   }
 
   # Create a histogram of residuals (Normality) ###!! UNFINISHED !! ###
@@ -78,10 +66,14 @@ line_lm <- function(model, df) {
     ggplot2::ggplot(ggplot2::aes(x = .data$.fitted, 
         y = sqrt(abs(.data$.std.resid)))) +
     ggplot2::geom_point() +
-    ggplot2::geom_smooth(method = "loess", color = "red") +
     ggplot2::labs(title = "Scale-Location Plot", x = "Fitted values", 
       y = "Square Root of |Standardized Residuals|") +
     ggplot2::theme_minimal()
+  
+  if (length(unique(df_aug$.fitted)) >= 10) {
+    speedy_scale_loc_p <- speedy_scale_loc_p +
+      ggplot2::geom_smooth(method = "loess", formula = y ~ x, color = "red")
+  }
   
   # Run the Breusch-Pagan test (Equal Variance)
   speedy_bp_t <- lmtest::bptest(model)
